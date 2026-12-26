@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Recruit swipe</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ecef,#1a1016);--card:light-dark(#fff,#281a22);--ink:light-dark(#24121b,#f8edf2);--dim:light-dark(#6f5563,#bfa3b0);--line:light-dark(#e2d3da,#43303a);--yes:light-dark(#d81e5b,#ff5c8d);--onyes:light-dark(#fff,#24121b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 20px}
+h1{font-size:20px;margin:0 8px 0 0}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:0 14px}
+button{cursor:pointer}button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--yes);outline-offset:2px}
+.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sp{flex:1}
+main{flex:1;min-height:0}
+#swipe{height:100%;display:grid;grid-template-columns:minmax(0,520px) minmax(0,380px);gap:36px;justify-content:center;padding:6px 20px 20px}
+#card{background:var(--card);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 36px #0003;position:relative;min-height:0}
+#card.fly{transition:transform .22s ease-in,opacity .22s}
+#grip{padding:14px 20px;cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid var(--line)}
+#grip:focus{outline:0}select{max-width:165px}#grip h2{margin:0;font-size:24px;line-height:1.15;overflow-wrap:anywhere}#grip p{margin:3px 0 0;color:var(--dim)}
+#view{flex:1;overflow-y:auto;min-height:0;background:#fff;position:relative}
+#view iframe{border:0;width:100%;height:100%;min-height:680px;display:block;position:relative}
+#wait{position:absolute;inset:0;padding:60px 30px;text-align:center;color:#555}
+.stamp{position:absolute;top:80px;font-size:38px;font-weight:800;border:5px solid;border-radius:12px;padding:2px 16px;opacity:0;pointer-events:none;z-index:3;background:var(--card)}
+#sy{left:20px;color:var(--yes);rotate:-12deg}#sn{right:20px;rotate:12deg}
+#side{display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding:4px}
+#side h3{margin:0 0 2px;font-size:14px;color:var(--dim);font-weight:600}#side p{margin:0;font-size:17px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px}.big button{min-height:72px;font-size:21px;font-weight:700;border-radius:18px}
+.big .y{background:var(--yes);color:var(--onyes);border-color:var(--yes)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;text-decoration:none}
+small{color:var(--dim);font-size:14px}
+#list{height:100%;overflow:auto;padding:6px 20px 40px}#list>div{max-width:1000px;margin:auto}
+.p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.p b{font-size:18px}.p p{margin:2px 0}.p .row{align-content:start}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(620px,94vw);padding:24px}dialog::backdrop{background:#0008}
+textarea{width:100%;height:170px;padding:10px;font-size:14px}
+#note{margin:0 20px 8px;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg)}#login{max-width:460px;margin:12vh auto;padding:0 20px;display:grid;gap:12px}#login h2,#login p{margin:0}.tag{border-radius:6px;padding:1px 8px;background:#fff2cc;color:#24121b;font-size:14px}.tag.dm{background:#b6d7a8}
+#done{padding:40px 24px;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:820px){#swipe{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:0 10px 10px}#side{max-height:44vh}.big{order:-1}.big button{min-height:54px}header{padding:8px 10px}.p{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#card.fly{transition:none}}
+</style></head><body>
+<header><h1>Recruit swipe</h1>
+<button id="tS" class="on">Swipe</button><button id="tY">My yes list</button><button id="tT">Team</button><button id="tN">Passed</button>
+<select id="fG" aria-label="Group"><option value="">Everyone</option><option>Sales</option><option>Athletes</option></select>
+<select id="fT" aria-label="Job or sport"></select><select id="fS" aria-label="State"></select>
+<span class="sp"></span><small id="count"></small><button id="out">Sign out</button></header>
+<p id="note" role="status" hidden></p>
+<section id="login" hidden><h2>Sign in</h2><p>Open the sign-in link your team lead sent you, or paste it here.</p><input id="link" type="password" autocomplete="off" aria-label="Sign-in link" placeholder="Paste your sign-in link"><button id="join" class="on">Sign in</button></section>
+<main id="app" hidden>
+<section id="swipe">
+ <div id="card"><div class="stamp" id="sy">YES</div><div class="stamp" id="sn">PASS</div>
+  <div id="grip" tabindex="-1"><h2 id="nm"></h2><p id="sub"></p></div>
+  <div id="view"><div id="wait">Loading Instagram…</div></div>
+  <div id="done" hidden><h2 id="dh"></h2><p id="dp"></p></div></div>
+ <aside id="side">
+  <div class="big"><button id="no">Pass</button><button id="yes" class="y">Yes</button></div>
+  <div class="row"><button id="undo">Undo</button><button id="later">Later</button><a class="btn" id="open" target="_blank" rel="noopener">Open full profile</a></div>
+  <small>Instagram shows the profile and its newest posts here. If the page is blank, that person has turned previews off or gone private, so open the full profile.</small>
+  <div><h3>Why they may fit</h3><p id="why"></p></div>
+  <div id="opw"><h3>Conversation starter</h3><p id="op"></p></div>
+  <small>Drag the name bar left or right, or use the arrow keys: ← pass, → yes, ↓ later, Z undo. </small>
+ </aside>
+</section>
+<section id="list" hidden><div><div class="row" style="justify-content:flex-start;padding:6px 0"><small id="hint"></small></div><div id="items"></div></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),K='recruit-swipe-team-v1';
+let st={q:[]};try{const s=JSON.parse(localStorage.getItem(K));if(s)st={...st,...s}}catch{}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch{}};
+let people=[],claims={},passed=new Set(),me='',cur=null,hist=[],later=[],tab='S',timer,frame,busy=false,sending=false,loaded=false,noteT;
+const say=(t,ms)=>{clearTimeout(noteT);$('note').textContent=t;$('note').hidden=!t;if(ms)noteT=setTimeout(()=>say(''),ms)};
+const el=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n};
+const url=p=>'https://www.instagram.com/'+encodeURIComponent(p.h)+'/';
+// sign-in link: #join=<script url|personal code>. The part after # is never sent to GitHub.
+function join(s){try{const b=(s.match(/join=([\w-]+)/)||[])[1];const [u,c]=atob(b.replace(/-/g,'+').replace(/_/g,'/')).split('|');if(!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(u)||!c)return false;if(st.c!==c)st={q:[],u,c};else st.u=u;save();return true}catch{return false}}
+async function call(b){const r=await fetch(st.u,{method:'POST',body:JSON.stringify({...b,code:st.c})});if(!r.ok)throw 0;const j=await r.json();if(j.error==='signin'){signout('That sign-in link no longer works. Ask your team lead for a new one.');throw 0}if(j.error==='busy')throw 0;return j}
+function signout(m){st={q:[]};save();people=[];claims={};passed=new Set();cur=null;hist=[];loaded=false;frame?.remove();frame=null;screen();say(m||'')}
+function screen(){const s=!!st.c;$('app').hidden=!s;$('login').hidden=s;for(const i of['tS','tY','tT','tN','fG','fT','fS','count','out'])$(i).hidden=!s}
+async function load(){if(!st.c||st.q.length||sending)return;const c=st.c;let j;try{j=await call({action:'list'})}catch{if(st.c&&!loaded){say('Could not reach the Google Sheet. Trying again soon.');setTimeout(load,8000)}return}
+ if(st.c!==c||st.q.length||sending||busy)return;people=j.people;claims=j.claims;passed=new Set(j.passed);me=j.me;if(!loaded){loaded=true;say('')}filters();
+ if(tab==='S'){cur&&open(cur)&&match(cur)&&people.some(p=>p.h===cur.h)?count():show()}else{draw();count()}}
+// every choice goes through this queue, so nothing is lost if the connection drops
+async function send(){if(sending)return;sending=true;while(st.q.length){const x=st.q[0];let j;try{j=await call({action:'set',h:x.h,choice:x.c})}catch{if(!st.c)break;say('Not saved to the sheet yet. Trying again.');setTimeout(()=>{sending=false;send()},3000);return}
+  if($('note').textContent.startsWith('Not saved'))say('');
+  st.q.shift();save();const n=(people.find(p=>p.h===x.h)||{}).n||'@'+x.h;
+  if(j.taken){claims[x.h]={by:j.taken,dm:j.dm};say(n+' was already taken by '+j.taken+'.',6000);refresh()}
+  else if(j.error)say(n+' could not be saved. They may have been removed from the sheet.',6000)}
+ sending=false;setTimeout(load,loaded?1500:0)}
+function put(h,c){if(c==='yes'){claims[h]={by:me,dm:false};passed.delete(h)}if(c==='no'){passed.add(h);if(claims[h]?.by===me)delete claims[h]}if(c==='clear'){passed.delete(h);if(claims[h]?.by===me)delete claims[h]}if(c==='dm'&&claims[h])claims[h].dm=true;if(c==='undm'&&claims[h])claims[h].dm=false;st.q.push({h,c});save();send()}
+const refresh=()=>{if(tab==='S'){if(!cur||!open(cur))show();else count()}else{draw();count()}};
+const uniq=k=>[...new Set(people.filter(p=>!$('fG').value||p.g===$('fG').value).map(p=>p[k]).filter(Boolean))].sort();
+function fill(e,k,all){const v=e.value;e.replaceChildren(new Option(all,''),...uniq(k).map(x=>new Option(x)));e.value=[...e.options].some(o=>o.value===v)?v:''}
+function filters(){fill($('fT'),'t','All jobs and sports');fill($('fS'),'s','All states')}
+const match=p=>(!$('fG').value||p.g===$('fG').value)&&(!$('fT').value||p.t===$('fT').value)&&(!$('fS').value||p.s===$('fS').value);
+const open=p=>!claims[p.h]&&!passed.has(p.h),left=()=>people.filter(p=>match(p)&&open(p)),mine=()=>people.filter(p=>claims[p.h]?.by===me);
+const count=()=>{const m=mine();$('count').textContent=loaded?`${me}: ${left().length} left, ${m.length} yes, ${m.filter(p=>claims[p.h].dm).length} DMs sent`:'Loading…'};
+function show(p){
+ const q=left();if(!p){const a=q.filter(x=>!later.includes(x.h));p=a[0]||q.find(x=>x.h!==cur?.h)||q[0];if(!a.length)later=[]}
+ cur=p||null;count();
+ for(const i of['grip','view','side'])$(i).hidden=!cur;$('done').hidden=!!cur;$('dh').textContent=loaded?"That's everyone in this view":'Loading your recruits…';$('dp').textContent=loaded?'Change the filters. New people in the sheet show up here on their own.':'';
+ $('card').style.transform='';$('card').style.opacity='';$('sy').style.opacity=$('sn').style.opacity=0;
+ clearTimeout(timer);frame?.remove();frame=null;if(!cur)return;
+ $('nm').textContent=cur.n||'@'+cur.h;$('sub').textContent=['@'+cur.h,cur.t,cur.p].filter(Boolean).join(' · ');
+ $('why').textContent=cur.w||'Nothing noted yet.';$('op').textContent=cur.o||'';$('opw').hidden=!cur.o;$('open').href=url(cur);$('view').scrollTop=0;
+ timer=setTimeout(()=>{frame=document.createElement('iframe');frame.title='Instagram profile of '+cur.h;frame.src=url(cur)+'embed/';$('view').append(frame)},300);
+}
+function decide(d){if(!cur||busy)return;busy=true;const p=cur,c=$('card');hist.push(p.h);
+ if(d==='later')later.push(p.h);else put(p.h,d);
+ c.classList.add('fly');c.style.transform=d==='yes'?'translateX(120%) rotate(12deg)':d==='no'?'translateX(-120%) rotate(-12deg)':'translateY(60%)';c.style.opacity=0;
+ setTimeout(()=>{c.classList.remove('fly');busy=false;show()},230)}
+function undo(){if(busy)return;const h=hist.pop(),p=people.find(x=>x.h===h);if(!p)return;if(claims[h]?.by===me||passed.has(h))put(h,'clear');later=later.filter(x=>x!==h);if(!open(p))return show();if(!match(p)){for(const i of['fG','fT','fS'])$(i).value='';filters()}show(p)}
+$('yes').onclick=()=>decide('yes');$('no').onclick=()=>decide('no');$('later').onclick=()=>decide('later');$('undo').onclick=undo;
+addEventListener('keydown',e=>{if(tab!=='S'||!st.c||/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)||e.repeat||e.ctrlKey||e.metaKey)return;const a={ArrowRight:()=>decide('yes'),ArrowLeft:()=>decide('no'),ArrowDown:()=>decide('later'),z:undo,Z:undo}[e.key];if(a){e.preventDefault();a()}});
+// clicking inside Instagram takes the keyboard; take it back when the pointer leaves it
+addEventListener('pointermove',()=>{if(document.activeElement?.tagName==='IFRAME'){focus();$('grip').focus({preventScroll:true})}});
+addEventListener('message',e=>{if(e.origin!=='https://www.instagram.com'||!frame||e.source!==frame.contentWindow)return;try{const m=typeof e.data==='string'?JSON.parse(e.data):e.data;if(m.type==='MEASURE'&&m.details?.height>200)frame.style.height=Math.min(m.details.height,4000)+'px'}catch{}});
+let x0=null;const g=$('grip');
+g.onpointerdown=e=>{if(!busy){x0=e.clientX;g.setPointerCapture(e.pointerId)}};
+g.onpointermove=e=>{if(x0===null)return;const d=e.clientX-x0;$('card').style.transform=`translateX(${d}px) rotate(${d/30}deg)`;$('sy').style.opacity=Math.max(0,d/110);$('sn').style.opacity=Math.max(0,-d/110)};
+g.onpointerup=g.onpointercancel=e=>{if(x0===null)return;const d=e.type==='pointerup'?e.clientX-x0:0;x0=null;if(Math.abs(d)>110)decide(d>0?'yes':'no');else{$('card').style.transform='';$('sy').style.opacity=$('sn').style.opacity=0}};
+async function clip(t,b){const o=b.textContent;try{await navigator.clipboard.writeText(t)}catch{const a=el('textarea',{value:t});document.body.append(a);a.select();document.execCommand('copy');a.remove()}b.textContent='Copied';setTimeout(()=>b.textContent=o,1200)}
+function draw(){const L={Y:mine(),T:people.filter(p=>claims[p.h]),N:people.filter(p=>passed.has(p.h)&&!claims[p.h])}[tab].filter(match);
+ $('hint').textContent={Y:'Open their profile, send your message on Instagram, then press DM sent. The sheet updates by itself.',T:'Everyone the team has said yes to.',N:'People you passed on. Your teammates can still see them.'}[tab];
+ $('items').replaceChildren(...(L.length?L.map(p=>{const c=claims[p.h],B=[el('a',{className:'btn',href:url(p),target:'_blank',rel:'noopener',textContent:'Open @'+p.h})];
+ const b=(t,f,on)=>{const x=el('button',{textContent:t,className:on?'on':''});x.onclick=()=>f(x);B.push(x)};
+ if(tab==='Y'){if(p.o)b('Copy starter',x=>clip(p.o,x));b(c.dm?'DM sent ✓':'DM sent',()=>{put(p.h,c.dm?'undm':'dm');draw();count()},c.dm)}
+ if(tab!=='T')b('Back to deck',()=>{put(p.h,'clear');draw();count()});
+ const d=el('div',{},el('b',{textContent:p.n||'@'+p.h}),el('p',{textContent:[p.t,p.p].filter(Boolean).join(' · ')}),el('p',{},el('small',{textContent:p.o||p.w})));
+ if(tab==='T')d.append(el('span',{className:'tag'+(c.dm?' dm':''),textContent:c.by+(c.dm?': DM sent':': yes')}));
+ return el('div',{className:'p'},d,el('div',{className:'row'},...B))}):[el('p',{textContent:tab==='N'?'Nobody passed yet.':'Nobody yet.'})]))}
+function go(t){tab=t;for(const i of'SYTN')$('t'+i).classList.toggle('on',i===t);$('swipe').hidden=t!=='S';$('list').hidden=t==='S';t==='S'?show(cur&&open(cur)&&match(cur)?cur:null):(draw(),count());if(t==='T')load()}
+for(const i of'SYTN')$('t'+i).onclick=()=>go(i);
+for(const i of['fG','fT','fS'])$(i).onchange=()=>{if(i==='fG')filters();later=[];go(tab);$(i).blur()};
+$('out').onclick=()=>{if(st.q.length)return say('Still saving your last choices. Try again in a moment.',4000);signout('Signed out. You need your sign-in link to get back in.')};
+const start=()=>{screen();if(st.c){go('S');send();load()}};
+$('join').onclick=()=>{const v=$('link').value;$('link').value='';if(join(v)){say('');start()}else say('That is not a full sign-in link. Copy the whole thing and try again.')};
+function fromHash(){if(!location.hash.includes('join='))return;const ok=join(location.hash);history.replaceState(null,'',location.pathname);if(!ok)say('That sign-in link is incomplete. Copy the whole thing and try again.');return ok}
+addEventListener('hashchange',()=>{if(fromHash())location.reload()});
+fromHash();filters();start();
+setInterval(()=>{if(!document.hidden)load()},90000);
+}
+</script></body></html>
