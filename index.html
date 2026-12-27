@@ -18,7 +18,7 @@ main{flex:1;min-height:0}
 #card{background:var(--card);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 36px #0003;position:relative;min-height:0}
 #card.fly{transition:transform .22s ease-in,opacity .22s}
 #grip{padding:14px 20px;cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid var(--line)}
-#grip:focus{outline:0}select{max-width:165px}#grip h2{margin:0;font-size:24px;line-height:1.15;overflow-wrap:anywhere}#grip p{margin:3px 0 0;color:var(--dim)}
+#grip:focus{outline:0}select{max-width:240px}#grip h2{margin:0;font-size:24px;line-height:1.15;overflow-wrap:anywhere}#grip p{margin:3px 0 0;color:var(--dim)}
 #view{flex:1;overflow-y:auto;min-height:0;background:#fff;position:relative}
 #view iframe{border:0;width:100%;height:100%;min-height:680px;display:block;position:relative}
 #wait{position:absolute;inset:0;padding:60px 30px;text-align:center;color:#555}
@@ -36,6 +36,11 @@ small{color:var(--dim);font-size:14px}
 .p b{font-size:18px}.p p{margin:2px 0}.p .row{align-content:start}
 dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(620px,94vw);padding:24px}dialog::backdrop{background:#0008}
 textarea{width:100%;height:170px;padding:10px;font-size:14px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:6px 0 14px}.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}.c.sel{outline:2px solid var(--ink)}.c .pick{all:unset;cursor:pointer;font-weight:700;font-size:18px;overflow-wrap:anywhere}.c .pick:focus-visible{outline:3px solid var(--yes)}.c .n{font-size:28px;font-weight:700;line-height:1}.c .lnk{all:unset;cursor:pointer;color:var(--dim);font-size:14px;text-decoration:underline;margin-right:14px}.c .lnk:focus-visible{outline:3px solid var(--yes)}
+#dash .row{margin-bottom:12px}#dash .row>*{flex:0 1 auto}#dash input:not([type=checkbox]){min-width:120px}#fQ,#mname{flex:0 1 260px!important}#nl{flex:1 1 200px!important}#newlink{background:var(--card);border-radius:14px;padding:12px 14px 2px;margin-bottom:12px}#newlink p{margin:0 0 8px}
+#bar{position:sticky;top:-6px;z-index:4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}#bar #num{width:80px;min-width:0!important}#bar label{cursor:pointer}input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:-4px;accent-color:var(--yes)}
+.l{display:grid;grid-template-columns:24px minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1fr);gap:4px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.l small{display:block}.l a{color:inherit}.tag.no{background:var(--line);color:var(--ink)}
+@media(max-width:820px){.l{grid-template-columns:24px minmax(0,1fr)}.l>:nth-child(n+3){grid-column:2}}
 #note{margin:0 20px 8px;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg)}#login{max-width:460px;margin:12vh auto;padding:0 20px;display:grid;gap:12px}#login h2,#login p{margin:0}.tag{border-radius:6px;padding:1px 8px;background:#fff2cc;color:#24121b;font-size:14px}.tag.dm{background:#b6d7a8}
 #done{padding:40px 24px;text-align:center}
 [hidden]{display:none!important}
@@ -43,7 +48,7 @@ textarea{width:100%;height:170px;padding:10px;font-size:14px}
 @media(prefers-reduced-motion:reduce){#card.fly{transition:none}}
 </style></head><body>
 <header><h1>Recruit swipe</h1>
-<button id="tS" class="on">Swipe</button><button id="tY">My yes list</button><button id="tT">Team</button><button id="tN">Passed</button>
+<button id="tD" hidden>Dashboard</button><button id="tS" class="on">Swipe</button><button id="tY">My yes list</button><button id="tN">Passed</button>
 <select id="fG" aria-label="Group"><option value="">Everyone</option><option>Sales</option><option>Athletes</option></select>
 <select id="fT" aria-label="Job or sport"></select><select id="fS" aria-label="State"></select>
 <span class="sp"></span><small id="count"></small><button id="out">Sign out</button></header>
@@ -64,25 +69,32 @@ textarea{width:100%;height:170px;padding:10px;font-size:14px}
   <small>Drag the name bar left or right, or use the arrow keys: ← pass, → yes, ↓ later, Z undo. </small>
  </aside>
 </section>
-<section id="list" hidden><div><div class="row" style="justify-content:flex-start;padding:6px 0"><small id="hint"></small></div><div id="items"></div></div></section>
+<section id="list" hidden><div><div class="row" style="justify-content:flex-start;padding:6px 0"><small id="hint"></small></div><div id="dash" hidden>
+<div id="cards"></div>
+<form id="addf" class="row"><input id="mname" maxlength="40" autocomplete="off" aria-label="New teammate name" placeholder="New teammate's name"><button>Add teammate</button></form>
+<div id="newlink" hidden><p id="nlt"></p><div class="row"><input id="nl" readonly aria-label="Sign-in link"><button id="nlc" class="on">Copy link</button><button id="nlx">Done</button></div></div>
+<div id="tools" class="row"><select id="fO" aria-label="Whose leads"></select><select id="fW" aria-label="Status"></select><input id="fQ" type="search" aria-label="Search" placeholder="Search name, school, city"></div>
+<div id="bar"><label><input type="checkbox" id="all"> <span id="alln"></span></label><span class="sp"></span><span id="nx">Next <input id="num" type="number" min="1" value="25" aria-label="How many leads"></span><select id="to" aria-label="Give to"></select><button id="give" class="on"></button></div>
+</div>
+<div id="items"></div></div></section>
 </main>
 <script>
 {
 const $=i=>document.getElementById(i),K='recruit-swipe-team-v1';
 let st={q:[]};try{const s=JSON.parse(localStorage.getItem(K));if(s)st={...st,...s}}catch{}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch{}};
-let people=[],claims={},passed=new Set(),me='',cur=null,hist=[],later=[],tab='S',timer,frame,busy=false,sending=false,loaded=false,noteT;
+let people=[],claims={},passed=new Set(),me='',admin=false,team=[],admins=[],passedBy={},ticks=new Set(),shown=200,ver=0,cur=null,hist=[],later=[],tab='S',timer,frame,busy=false,sending=false,loaded=false,noteT;
 const say=(t,ms)=>{clearTimeout(noteT);$('note').textContent=t;$('note').hidden=!t;if(ms)noteT=setTimeout(()=>say(''),ms)};
 const el=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n};
 const url=p=>'https://www.instagram.com/'+encodeURIComponent(p.h)+'/';
 // sign-in link: #join=<script url|personal code>. The part after # is never sent to GitHub.
 function join(s){try{const b=(s.match(/join=([\w-]+)/)||[])[1];const [u,c]=atob(b.replace(/-/g,'+').replace(/_/g,'/')).split('|');if(!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(u)||!c)return false;if(st.c!==c)st={q:[],u,c};else st.u=u;save();return true}catch{return false}}
 async function call(b){const r=await fetch(st.u,{method:'POST',body:JSON.stringify({...b,code:st.c})});if(!r.ok)throw 0;const j=await r.json();if(j.error==='signin'){signout('That sign-in link no longer works. Ask your team lead for a new one.');throw 0}if(j.error==='busy')throw 0;return j}
-function signout(m){st={q:[]};save();people=[];claims={};passed=new Set();cur=null;hist=[];loaded=false;frame?.remove();frame=null;screen();say(m||'')}
-function screen(){const s=!!st.c;$('app').hidden=!s;$('login').hidden=s;for(const i of['tS','tY','tT','tN','fG','fT','fS','count','out'])$(i).hidden=!s}
-async function load(){if(!st.c||st.q.length||sending)return;const c=st.c;let j;try{j=await call({action:'list'})}catch{if(st.c&&!loaded){say('Could not reach the Google Sheet. Trying again soon.');setTimeout(load,8000)}return}
- if(st.c!==c||st.q.length||sending||busy)return;people=j.people;claims=j.claims;passed=new Set(j.passed);me=j.me;if(!loaded){loaded=true;say('')}filters();
- if(tab==='S'){cur&&open(cur)&&match(cur)&&people.some(p=>p.h===cur.h)?count():show()}else{draw();count()}}
+function signout(m){st={q:[]};save();people=[];claims={};passed=new Set();admin=false;team=[];ticks.clear();$('newlink').hidden=true;$('nl').value='';tab='S';cur=null;hist=[];loaded=false;frame?.remove();frame=null;screen();say(m||'')}
+function screen(){const s=!!st.c;$('app').hidden=!s;$('login').hidden=s;for(const i of['tS','tY','tN','fG','fT','fS','count','out'])$(i).hidden=!s;$('tD').hidden=!s||!admin}
+async function load(){if(!st.c||st.q.length||sending)return;const c=st.c,v=ver;let j;try{j=await call({action:'list'})}catch{if(st.c&&!loaded){say('Could not reach the Google Sheet. Trying again soon.');setTimeout(load,8000)}return}
+ if(st.c!==c||st.q.length||sending||busy||v!==ver)return;people=j.people;claims=j.claims;passed=new Set(j.passed);me=j.me;admin=!!j.admin;team=j.team||[];admins=j.admins||[];passedBy=j.passedBy||{};$('tD').hidden=!admin;if(!loaded){loaded=true;say('');if(admin){$('fO').append(new Option('','-'));$('fO').value='-';return go('D')}}filters();
+ if(tab==='S'){cur&&open(cur)&&match(cur)&&people.some(p=>p.h===cur.h)?count():show()}else{count();draw()}}
 // every choice goes through this queue, so nothing is lost if the connection drops
 async function send(){if(sending)return;sending=true;while(st.q.length){const x=st.q[0];let j;try{j=await call({action:'set',h:x.h,choice:x.c})}catch{if(!st.c)break;say('Not saved to the sheet yet. Trying again.');setTimeout(()=>{sending=false;send()},3000);return}
   if($('note').textContent.startsWith('Not saved'))say('');
@@ -91,17 +103,24 @@ async function send(){if(sending)return;sending=true;while(st.q.length){const x=
   else if(j.error)say(n+' could not be saved. They may have been removed from the sheet.',6000)}
  sending=false;setTimeout(load,loaded?1500:0)}
 function put(h,c){if(c==='yes'){claims[h]={by:me,dm:false};passed.delete(h)}if(c==='no'){passed.add(h);if(claims[h]?.by===me)delete claims[h]}if(c==='clear'){passed.delete(h);if(claims[h]?.by===me)delete claims[h]}if(c==='dm'&&claims[h])claims[h].dm=true;if(c==='undm'&&claims[h])claims[h].dm=false;st.q.push({h,c});save();send()}
-const refresh=()=>{if(tab==='S'){if(!cur||!open(cur))show();else count()}else{draw();count()}};
-const uniq=k=>[...new Set(people.filter(p=>!$('fG').value||p.g===$('fG').value).map(p=>p[k]).filter(Boolean))].sort();
-function fill(e,k,all){const v=e.value;e.replaceChildren(new Option(all,''),...uniq(k).map(x=>new Option(x)));e.value=[...e.options].some(o=>o.value===v)?v:''}
-function filters(){fill($('fT'),'t','All jobs and sports');fill($('fS'),'s','All states')}
-const match=p=>(!$('fG').value||p.g===$('fG').value)&&(!$('fT').value||p.t===$('fT').value)&&(!$('fS').value||p.s===$('fS').value);
-const open=p=>!claims[p.h]&&!passed.has(p.h),left=()=>people.filter(p=>match(p)&&open(p)),mine=()=>people.filter(p=>claims[p.h]?.by===me);
-const count=()=>{const m=mine();$('count').textContent=loaded?`${me}: ${left().length} left, ${m.length} yes, ${m.filter(p=>claims[p.h].dm).length} DMs sent`:'Loading…'};
+const refresh=()=>{if(tab==='S'){if(!cur||!open(cur))show();else count()}else{count();draw()}};
+// "Life insurance (Globe Life)" counts as "Life insurance"; the card still shows the full text
+const niche=p=>(p.t||'').replace(/\s*\(.*$/,'')||p.t||'';
+const owner=p=>claims[p.h]?.by||p.a||'';
+const stat=p=>{const c=claims[p.h],o=owner(p);return c?c.dm?'dm':'yes':o&&(passedBy[p.h]||[]).includes(o)?'pass':'new'};
+const KEY={fG:p=>p.g,fT:niche,fS:p=>p.s,fO:p=>owner(p)||'-',fW:stat},NAMES={fG:'Everyone',fT:'Jobs and sports',fS:'All states',fO:'All leads',fW:'Any status'},SHOW={'-':'Not given out',new:'Not swiped yet',yes:'Said yes',dm:'DM sent',pass:'Passed'};
+const used=()=>tab==='D'?['fG','fT','fS','fO','fW']:['fG','fT','fS'];
+const match=(p,skip)=>used().every(i=>i===skip||!$(i).value||KEY[i](p)===$(i).value)&&(tab!=='D'||!$('fQ').value.trim()||[p.n,p.h,p.t,p.p,p.s].join(' ').toLowerCase().includes($('fQ').value.trim().toLowerCase()));
+// the people the current tab is about; every menu shows how many of them each choice has
+const pool=()=>tab==='S'?people.filter(open):tab==='Y'?mine():tab==='N'?people.filter(p=>passed.has(p.h)&&!claims[p.h]):people;
+function filters(){const all=pool();for(const i of used()){const e=$(i),v=e.value,n={};if(document.activeElement===e)continue;const L=all.filter(p=>match(p,i));L.forEach(p=>{const k=KEY[i](p);if(k)n[k]=(n[k]||0)+1});if(v&&!n[v])n[v]=0;
+ e.replaceChildren(new Option(`${NAMES[i]} (${L.length})`,''),...Object.keys(n).sort((a,b)=>(b==='-')-(a==='-')||n[b]-n[a]||a.localeCompare(b)).map(x=>new Option(`${SHOW[x]||x} (${n[x]})`,x)));e.value=v}}
+const open=p=>!claims[p.h]&&!passed.has(p.h)&&(!p.a||p.a===me),left=()=>people.filter(p=>open(p)&&match(p)),mine=()=>people.filter(p=>claims[p.h]?.by===me);
+const count=()=>{const m=mine();filters();$('count').textContent=loaded?`${me}: ${left().length} left, ${m.length} yes, ${m.filter(p=>claims[p.h].dm).length} DMs sent`:'Loading…'};
 function show(p){
  const q=left();if(!p){const a=q.filter(x=>!later.includes(x.h));p=a[0]||q.find(x=>x.h!==cur?.h)||q[0];if(!a.length)later=[]}
  cur=p||null;count();
- for(const i of['grip','view','side'])$(i).hidden=!cur;$('done').hidden=!!cur;$('dh').textContent=loaded?"That's everyone in this view":'Loading your recruits…';$('dp').textContent=loaded?'Change the filters. New people in the sheet show up here on their own.':'';
+ for(const i of['grip','view','side'])$(i).hidden=!cur;$('done').hidden=!!cur;$('dh').textContent=loaded?"That's everyone in this view":'Loading your recruits…';$('dp').textContent=loaded?'Change the filters. '+(admin?'New people in the sheet show up here on their own.':'New leads show up here when your team lead gives them to you.'):'';
  $('card').style.transform='';$('card').style.opacity='';$('sy').style.opacity=$('sn').style.opacity=0;
  clearTimeout(timer);frame?.remove();frame=null;if(!cur)return;
  $('nm').textContent=cur.n||'@'+cur.h;$('sub').textContent=['@'+cur.h,cur.t,cur.p].filter(Boolean).join(' · ');
@@ -112,7 +131,7 @@ function decide(d){if(!cur||busy)return;busy=true;const p=cur,c=$('card');hist.p
  if(d==='later')later.push(p.h);else put(p.h,d);
  c.classList.add('fly');c.style.transform=d==='yes'?'translateX(120%) rotate(12deg)':d==='no'?'translateX(-120%) rotate(-12deg)':'translateY(60%)';c.style.opacity=0;
  setTimeout(()=>{c.classList.remove('fly');busy=false;show()},230)}
-function undo(){if(busy)return;const h=hist.pop(),p=people.find(x=>x.h===h);if(!p)return;if(claims[h]?.by===me||passed.has(h))put(h,'clear');later=later.filter(x=>x!==h);if(!open(p))return show();if(!match(p)){for(const i of['fG','fT','fS'])$(i).value='';filters()}show(p)}
+function undo(){if(busy)return;const h=hist.pop(),p=people.find(x=>x.h===h);if(!p)return;if(claims[h]?.by===me||passed.has(h))put(h,'clear');later=later.filter(x=>x!==h);if(!open(p))return show();if(!match(p)){for(const i of['fG','fT','fS'])$(i).value=''}show(p)}
 $('yes').onclick=()=>decide('yes');$('no').onclick=()=>decide('no');$('later').onclick=()=>decide('later');$('undo').onclick=undo;
 addEventListener('keydown',e=>{if(tab!=='S'||!st.c||/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)||e.repeat||e.ctrlKey||e.metaKey)return;const a={ArrowRight:()=>decide('yes'),ArrowLeft:()=>decide('no'),ArrowDown:()=>decide('later'),z:undo,Z:undo}[e.key];if(a){e.preventDefault();a()}});
 // clicking inside Instagram takes the keyboard; take it back when the pointer leaves it
@@ -123,18 +142,51 @@ g.onpointerdown=e=>{if(!busy){x0=e.clientX;g.setPointerCapture(e.pointerId)}};
 g.onpointermove=e=>{if(x0===null)return;const d=e.clientX-x0;$('card').style.transform=`translateX(${d}px) rotate(${d/30}deg)`;$('sy').style.opacity=Math.max(0,d/110);$('sn').style.opacity=Math.max(0,-d/110)};
 g.onpointerup=g.onpointercancel=e=>{if(x0===null)return;const d=e.type==='pointerup'?e.clientX-x0:0;x0=null;if(Math.abs(d)>110)decide(d>0?'yes':'no');else{$('card').style.transform='';$('sy').style.opacity=$('sn').style.opacity=0}};
 async function clip(t,b){const o=b.textContent;try{await navigator.clipboard.writeText(t)}catch{const a=el('textarea',{value:t});document.body.append(a);a.select();document.execCommand('copy');a.remove()}b.textContent='Copied';setTimeout(()=>b.textContent=o,1200)}
-function draw(){const L={Y:mine(),T:people.filter(p=>claims[p.h]),N:people.filter(p=>passed.has(p.h)&&!claims[p.h])}[tab].filter(match);
- $('hint').textContent={Y:'Open their profile, send your message on Instagram, then press DM sent. The sheet updates by itself.',T:'Everyone the team has said yes to.',N:'People you passed on. Your teammates can still see them.'}[tab];
+function draw(){$('dash').hidden=tab!=='D';if(tab==='D')return dash();const L=pool().filter(p=>match(p));
+ $('hint').textContent={Y:'Open their profile, send your message on Instagram, then press DM sent. The sheet updates by itself.',N:'People you passed on.'}[tab];
  $('items').replaceChildren(...(L.length?L.map(p=>{const c=claims[p.h],B=[el('a',{className:'btn',href:url(p),target:'_blank',rel:'noopener',textContent:'Open @'+p.h})];
  const b=(t,f,on)=>{const x=el('button',{textContent:t,className:on?'on':''});x.onclick=()=>f(x);B.push(x)};
  if(tab==='Y'){if(p.o)b('Copy starter',x=>clip(p.o,x));b(c.dm?'DM sent ✓':'DM sent',()=>{put(p.h,c.dm?'undm':'dm');draw();count()},c.dm)}
- if(tab!=='T')b('Back to deck',()=>{put(p.h,'clear');draw();count()});
+ b('Back to deck',()=>{put(p.h,'clear');draw();count()});
  const d=el('div',{},el('b',{textContent:p.n||'@'+p.h}),el('p',{textContent:[p.t,p.p].filter(Boolean).join(' · ')}),el('p',{},el('small',{textContent:p.o||p.w})));
- if(tab==='T')d.append(el('span',{className:'tag'+(c.dm?' dm':''),textContent:c.by+(c.dm?': DM sent':': yes')}));
  return el('div',{className:'p'},d,el('div',{className:'row'},...B))}):[el('p',{textContent:tab==='N'?'Nobody passed yet.':'Nobody yet.'})]))}
-function go(t){tab=t;for(const i of'SYTN')$('t'+i).classList.toggle('on',i===t);$('swipe').hidden=t!=='S';$('list').hidden=t==='S';t==='S'?show(cur&&open(cur)&&match(cur)?cur:null):(draw(),count());if(t==='T')load()}
-for(const i of'SYTN')$('t'+i).onclick=()=>go(i);
-for(const i of['fG','fT','fS'])$(i).onchange=()=>{if(i==='fG')filters();later=[];go(tab);$(i).blur()};
+// ---------- dashboard (admin only; the sheet script checks that too) ----------
+const busyRow=p=>claims[p.h]?.dm,plural=n=>n+(n===1?' lead':' leads');
+const view=()=>people.filter(p=>match(p));
+// without ticks: the next leads nobody has yet, or the filtered teammate's own unswiped ones
+const targets=()=>{const L=view();return ticks.size?L.filter(p=>ticks.has(p.h)):L.filter(p=>!claims[p.h]&&owner(p)!==$('to').value&&($('fO').value?true:$('to').value==='-'?owner(p):!owner(p))).slice(0,Math.max(0,+$('num').value||0))};
+function label(){const L=view(),free=L.filter(p=>!busyRow(p)),n=targets().length,to=$('to').value,o=$('to').selectedOptions[0]?.textContent;$('all').checked=free.length>0&&ticks.size===free.length;$('all').disabled=!free.length;$('alln').textContent=ticks.size?ticks.size+' ticked':'Tick all '+free.length;$('nx').hidden=ticks.size>0;
+ $('give').disabled=!n||giving;$('give').textContent=!n&&!giving?'No leads picked':giving?'Saving…':to==='-'?`Take back ${plural(n)}`:to==='*'?`Split ${plural(n)}`:`Give ${plural(n)} to ${o}`}
+let giving=false;
+function dash(){const top=$('list').scrollTop;$('hint').textContent='';
+ const card=(k,name)=>{const L=people.filter(p=>(owner(p)||'-')===k),n=s=>L.filter(p=>stat(p)===s).length,d=el('div',{className:'c'+($('fO').value===k?' sel':'')});const t=el('button',{className:'pick',textContent:name});t.onclick=()=>{$('fO').value=$('fO').value===k?'':k;ticks.clear();shown=200;refresh()};
+  d.append(t);if(k==='-'){d.append(el('div',{className:'n',textContent:L.length}),el('small',{textContent:'waiting for you to hand out'}));return d}
+  d.append(el('div',{className:'n',textContent:n('new')}),el('small',{textContent:'left to swipe'}),el('small',{textContent:`${n('yes')} yes, ${n('dm')} DM${n('dm')===1?'':'s'} sent, ${n('pass')} passed`}));
+  if(team.includes(k)&&!admins.includes(k)){const act=(txt,sure,f)=>{const b=el('button',{className:'lnk',textContent:txt});b.onclick=()=>{if(b.textContent===txt){b.textContent=sure;setTimeout(()=>b.textContent=txt,5000)}else f()};return b};
+   d.append(el('div',{},act('New link','Old link stops working. Sure?',()=>mate({action:'addmate',name:k,renew:true})),act('Remove','Remove and take leads back?',()=>mate({action:'dropmate',name:k}))))}return d};
+ const extra=[...new Set(people.map(owner))].filter(o=>o&&!team.includes(o));for(const k of['-',...team,...extra])if(![...$('fO').options].some(o=>o.value===k))$('fO').append(new Option((SHOW[k]||k)+' (0)',k));
+ $('cards').replaceChildren(card('-','Not given out'),...[...team,...extra].map(k=>card(k,k===me?k+' (you)':k)));
+ const v=$('to').value,others=team.filter(k=>!admins.includes(k));if(document.activeElement!==$('to')){$('to').replaceChildren(...others.map(k=>new Option(k,k)),...(others.length>1?[new Option('Team, split evenly','*')]:[]),...admins.map(k=>new Option(k===me?k+' (you)':k,k)),new Option('Nobody (take back)','-'));if([...$('to').options].some(o=>o.value===v))$('to').value=v}
+ const L=view(),ok=new Set(L.filter(p=>!busyRow(p)).map(p=>p.h));for(const h of ticks)if(!ok.has(h))ticks.delete(h);
+ const rows=L.slice(0,shown).map(p=>{const s=stat(p),o=owner(p),by=(passedBy[p.h]||[]).filter(x=>x!==o),c=el('input',{type:'checkbox',checked:ticks.has(p.h),disabled:!!busyRow(p)});c.setAttribute('aria-label','Tick '+(p.n||p.h));c.onchange=()=>{c.checked?ticks.add(p.h):ticks.delete(p.h);label()};
+  return el('label',{className:'l'},c,el('div',{},el('b',{textContent:p.n||'@'+p.h}),el('small',{},el('a',{href:url(p),target:'_blank',rel:'noopener',textContent:'@'+p.h}))),el('div',{},p.t||'',el('small',{textContent:p.p||p.s||''})),
+   el('div',{},o||'Not given out',' ',...(o?[el('span',{className:'tag '+({dm:'dm',yes:''}[s]??'no'),textContent:SHOW[s]})]:[]),...(by.length?[el('small',{textContent:'Passed by '+by.join(', ')})]:[])))});
+ if(L.length>shown){const b=el('button',{textContent:`Show more (${L.length-shown} left)`});b.onclick=()=>{shown+=200;draw()};rows.push(el('p',{},b))}
+ $('items').replaceChildren(...(rows.length?rows:[el('p',{textContent:'Nobody matches these filters.'})]));label();$('list').scrollTop=top}
+async function give(){const L=targets().map(p=>p.h),to=$('to').value;if(!L.length||giving)return;const crew=team.filter(k=>!admins.includes(k)),plan=to==='*'?crew.map((k,i)=>[k,L.filter((_,x)=>x%crew.length===i)]):[[to==='-'?'':to,L]];
+ giving=true;ver++;label();let done=0,kept=0,bad='';
+ for(const[k,hs]of plan){if(!hs.length)continue;try{const j=await call({action:'give',hs,to:k});if(j.error){bad=j.error;break}done+=j.moved;kept+=j.kept}catch{bad='Could not reach the Google Sheet, so some leads may not have moved. Check the list and try again.';break}}
+ giving=false;if(!st.c)return;ver++;ticks.clear();say(bad||(to==='-'?`Took back ${plural(done)}.`:to==='*'?`Split ${plural(done)} between ${crew.length} teammates.`:`Gave ${plural(done)} to ${to}.`)+(kept?` ${kept} already messaged, so they stayed put.`:''),7000);label();await load()}
+async function mate(b){let j;ver++;say('Saving…');try{j=await call(b)}catch{return st.c&&say('Could not reach the Google Sheet. Try again.',6000)}ver++;if(j.error)return say(j.error,7000);
+ if(j.link){$('nlt').textContent=`Send this link to ${j.name} only. It signs them in, so treat it like a password. It is not shown again.`;$('nl').value=j.link;$('newlink').hidden=false;$('mname').value='';say(j.name+(b.renew?' has a new link.':' was added.'),5000)}else say(j.name+' was removed and their unmessaged leads are back with you.',6000);load()}
+$('addf').onsubmit=e=>{e.preventDefault();const n=$('mname').value.trim();if(n)mate({action:'addmate',name:n})};
+$('nlc').onclick=e=>clip($('nl').value,e.target);$('nlx').onclick=()=>{$('nl').value='';$('newlink').hidden=true};
+$('give').onclick=give;$('num').oinput=label;$('to').onchange=()=>{label();$('to').blur()};
+$('all').onchange=()=>{const on=$('all').checked;ticks.clear();if(on)view().forEach(p=>busyRow(p)||ticks.add(p.h));dash()};
+$('fQ').oninput=()=>{ticks.clear();shown=200;refresh()};
+function go(t){tab=t;for(const i of'DSYN')$('t'+i).classList.toggle('on',i===t);$('swipe').hidden=t!=='S';$('list').hidden=t==='S';t==='S'?show(cur&&open(cur)&&match(cur)?cur:null):(count(),draw());if(t==='D')load()}
+for(const i of'DSYN')$('t'+i).onclick=()=>go(i);
+for(const i of['fG','fT','fS','fO','fW'])$(i).onchange=()=>{$(i).blur();later=[];ticks.clear();shown=200;if(tab==='S')go(tab);else refresh()};
 $('out').onclick=()=>{if(st.q.length)return say('Still saving your last choices. Try again in a moment.',4000);signout('Signed out. You need your sign-in link to get back in.')};
 const start=()=>{screen();if(st.c){go('S');send();load()}};
 $('join').onclick=()=>{const v=$('link').value;$('link').value='';if(join(v)){say('');start()}else say('That is not a full sign-in link. Copy the whole thing and try again.')};
