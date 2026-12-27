@@ -83,7 +83,7 @@ textarea{width:100%;height:170px;padding:10px;font-size:14px}
 const $=i=>document.getElementById(i),K='recruit-swipe-team-v1';
 let st={q:[]};try{const s=JSON.parse(localStorage.getItem(K));if(s)st={...st,...s}}catch{}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch{}};
-let people=[],claims={},passed=new Set(),me='',admin=false,team=[],admins=[],passedBy={},ticks=new Set(),shown=200,ver=0,cur=null,hist=[],later=[],tab='S',timer,frame,busy=false,sending=false,loaded=false,noteT;
+let people=[],claims={},passed=new Set(),me='',admin=false,team=[],admins=[],passedBy={},ticks=new Set(),shown=200,ver=0,lastLoad=0,cur=null,hist=[],later=[],tab='S',timer,frame,busy=false,sending=false,loaded=false,noteT;
 const say=(t,ms)=>{clearTimeout(noteT);$('note').textContent=t;$('note').hidden=!t;if(ms)noteT=setTimeout(()=>say(''),ms)};
 const el=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n};
 const url=p=>'https://www.instagram.com/'+encodeURIComponent(p.h)+'/';
@@ -93,7 +93,7 @@ async function call(b){const r=await fetch(st.u,{method:'POST',body:JSON.stringi
 function signout(m){st={q:[]};save();people=[];claims={};passed=new Set();admin=false;team=[];ticks.clear();$('newlink').hidden=true;$('nl').value='';tab='S';cur=null;hist=[];loaded=false;frame?.remove();frame=null;screen();say(m||'')}
 function screen(){const s=!!st.c;$('app').hidden=!s;$('login').hidden=s;for(const i of['tS','tY','tN','fG','fT','fS','count','out'])$(i).hidden=!s;$('tD').hidden=!s||!admin}
 async function load(){if(!st.c||st.q.length||sending)return;const c=st.c,v=ver;let j;try{j=await call({action:'list'})}catch{if(st.c&&!loaded){say('Could not reach the Google Sheet. Trying again soon.');setTimeout(load,8000)}return}
- if(st.c!==c||st.q.length||sending||busy||v!==ver)return;people=j.people;claims=j.claims;passed=new Set(j.passed);me=j.me;admin=!!j.admin;team=j.team||[];admins=j.admins||[];passedBy=j.passedBy||{};$('tD').hidden=!admin;if(!loaded){loaded=true;say('');if(admin){$('fO').append(new Option('','-'));$('fO').value='-';return go('D')}}filters();
+ if(st.c!==c||st.q.length||sending||busy||v!==ver)return;people=j.people;claims=j.claims;passed=new Set(j.passed);lastLoad=Date.now();me=j.me;admin=!!j.admin;team=j.team||[];admins=j.admins||[];passedBy=j.passedBy||{};$('tD').hidden=!admin;if(!loaded){loaded=true;say('');if(admin){$('fO').append(new Option('','-'));$('fO').value='-';return go('D')}}filters();
  if(tab==='S'){cur&&open(cur)&&match(cur)&&people.some(p=>p.h===cur.h)?count():show()}else{count();draw()}}
 // every choice goes through this queue, so nothing is lost if the connection drops
 async function send(){if(sending)return;sending=true;while(st.q.length){const x=st.q[0];let j;try{j=await call({action:'set',h:x.h,choice:x.c})}catch{if(!st.c)break;say('Not saved to the sheet yet. Trying again.');setTimeout(()=>{sending=false;send()},3000);return}
@@ -101,11 +101,11 @@ async function send(){if(sending)return;sending=true;while(st.q.length){const x=
   st.q.shift();save();const n=(people.find(p=>p.h===x.h)||{}).n||'@'+x.h;
   if(j.taken){claims[x.h]={by:j.taken,dm:j.dm};say(n+' was already taken by '+j.taken+'.',6000);refresh()}
   else if(j.error)say(n+' could not be saved. They may have been removed from the sheet.',6000)}
- sending=false;setTimeout(load,loaded?1500:0)}
+ sending=false;if(!loaded||Date.now()-lastLoad>60000)setTimeout(load,loaded?1500:0)}
 function put(h,c){if(c==='yes'){claims[h]={by:me,dm:false};passed.delete(h)}if(c==='no'){passed.add(h);if(claims[h]?.by===me)delete claims[h]}if(c==='clear'){passed.delete(h);if(claims[h]?.by===me)delete claims[h]}if(c==='dm'&&claims[h])claims[h].dm=true;if(c==='undm'&&claims[h])claims[h].dm=false;st.q.push({h,c});save();send()}
 const refresh=()=>{if(tab==='S'){if(!cur||!open(cur))show();else count()}else{count();draw()}};
-// "Life insurance (Globe Life)" counts as "Life insurance"; the card still shows the full text
-const niche=p=>(p.t||'').replace(/\s*\(.*$/,'')||p.t||'';
+// "Men's basketball" counts as "Basketball" and "Life insurance (Globe Life)" as "Life insurance"; the card still shows the full text
+const niche=p=>{const t=p.t||'',s=t.replace(/\s*\(.*$/,'').replace(/^(wo)?men's /i,'')||t;return s&&s[0].toUpperCase()+s.slice(1)};
 const owner=p=>claims[p.h]?.by||p.a||'';
 const stat=p=>{const c=claims[p.h],o=owner(p);return c?c.dm?'dm':'yes':o&&(passedBy[p.h]||[]).includes(o)?'pass':'new'};
 const KEY={fG:p=>p.g,fT:niche,fS:p=>p.s,fO:p=>owner(p)||'-',fW:stat},NAMES={fG:'Everyone',fT:'Jobs and sports',fS:'All states',fO:'All leads',fW:'Any status'},SHOW={'-':'Not given out',new:'Not swiped yet',yes:'Said yes',dm:'DM sent',pass:'Passed'};
@@ -124,7 +124,7 @@ function show(p){
  $('card').style.transform='';$('card').style.opacity='';$('sy').style.opacity=$('sn').style.opacity=0;
  clearTimeout(timer);frame?.remove();frame=null;if(!cur)return;
  $('nm').textContent=cur.n||'@'+cur.h;$('sub').textContent=['@'+cur.h,cur.t,cur.p].filter(Boolean).join(' · ');
- $('why').textContent=cur.w||'Nothing noted yet.';$('op').textContent=cur.o||'';$('opw').hidden=!cur.o;$('open').href=url(cur);$('view').scrollTop=0;
+ $('why').textContent=cur.w||(cur.g==='Athletes (not checked)'?'Nobody has checked this profile yet, so look it over first.':'Nothing noted yet.');$('op').textContent=cur.o||'';$('opw').hidden=!cur.o;$('open').href=url(cur);$('view').scrollTop=0;
  timer=setTimeout(()=>{frame=document.createElement('iframe');frame.title='Instagram profile of '+cur.h;frame.src=url(cur)+'embed/';$('view').append(frame)},300);
 }
 function decide(d){if(!cur||busy)return;busy=true;const p=cur,c=$('card');hist.push(p.h);
